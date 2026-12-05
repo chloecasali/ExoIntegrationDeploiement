@@ -1,0 +1,31 @@
+name: exo2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  exo2:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Vérifier le fichier de build
+        run: |
+          if [ ! -f dist/index.js ]; then
+            echo "::error::Le fichier dist/index.js n'existe pas"
+            exit 1
+          fi
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: dist/
+      - run: |
+          echo "## Build" >> $GITHUB_STEP_SUMMARY
+          echo "- Statut du job : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit :** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
